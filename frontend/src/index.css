@@ -4,39 +4,47 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-800 font-sans;
+    @apply bg-slate-50 text-slate-900 font-sans;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.06) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    @apply tracking-tight;
   }
 }
 
 @layer components {
   .card {
-    @apply bg-white rounded-2xl shadow-sm border border-slate-100 p-6;
+    @apply bg-white/95 backdrop-blur-sm rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_-4px_rgba(15,23,42,0.04)] border border-slate-200/80 p-6;
   }
 
   .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-700 active:bg-blue-800
-           text-white font-semibold py-3 px-6 rounded-xl
-           transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply bg-slate-900 hover:bg-slate-800 active:bg-slate-950
+           text-white font-semibold py-3 px-6 rounded-xl shadow-sm
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium
-           py-2 px-4 rounded-lg transition-colors duration-150;
+    @apply bg-white hover:bg-slate-50 text-slate-700 font-medium border border-slate-200
+           py-2 px-3.5 rounded-xl shadow-sm transition-all duration-150;
   }
 
   .input-field {
-    @apply w-full border border-slate-200 rounded-xl px-4 py-3
-           text-slate-800 placeholder-slate-400
-           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+    @apply w-full bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5
+           text-sm text-slate-900 placeholder-slate-400
+           focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600
            transition duration-150;
   }
 
   .label {
-    @apply block text-sm font-medium text-slate-700 mb-1;
+    @apply block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5;
   }
 
-  .badge-low      { @apply bg-green-100  text-green-800  px-3 py-1 rounded-full text-sm font-semibold; }
-  .badge-moderate { @apply bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold; }
-  .badge-high     { @apply bg-red-100    text-red-800    px-3 py-1 rounded-full text-sm font-semibold; }
+  .badge-low      { @apply inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold; }
+  .badge-moderate { @apply inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-semibold; }
+  .badge-high     { @apply inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full text-xs font-semibold; }
 }
-

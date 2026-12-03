@@ -8,9 +8,9 @@ import ModelsPage from './pages/ModelsPage'
 export default function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="max-w-5xl mx-auto px-4 py-8">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
           <Routes>
             <Route path="/"        element={<Home />} />
             <Route path="/result"  element={<ResultPage />} />
@@ -18,8 +18,13 @@ export default function App() {
             <Route path="/models"  element={<ModelsPage />} />
           </Routes>
         </main>
+        <footer className="border-t border-slate-200/70 bg-white/60 py-5 mt-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>GlucoSense XAI — Explainable Machine Learning Capstone</p>
+            <p>Educational &amp; awareness use only. Not a substitute for professional medical diagnosis.</p>
+          </div>
+        </footer>
       </div>
     </Router>
   )
 }
-

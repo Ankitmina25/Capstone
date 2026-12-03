@@ -1,14 +1,14 @@
 // components/HistoryTable.jsx
-// Paginated table of past predictions.
-
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { FolderOpen, Trash2, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react'
 import { getPredictionHistory, deleteHistoryRecord } from '../services/api'
 
 export default function HistoryTable() {
-  const [page,    setPage]    = useState(1)
-  const [data,    setData]    = useState(null)
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState('')
+  const [error, setError] = useState('')
 
   function fetchData(p = page) {
     setLoading(true)
@@ -31,21 +31,33 @@ export default function HistoryTable() {
   }
 
   if (loading && !data) return <Skeleton />
-  if (error) return (
-    <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
-      {error}
-    </div>
-  )
+  if (error) {
+    return (
+      <div className="flex items-start gap-2.5 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-700">
+        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <span>{error}</span>
+      </div>
+    )
+  }
 
   const { predictions = [], total = 0, pages = 1 } = data || {}
 
-  if (predictions.length === 0) return (
-    <div className="text-center py-16 text-slate-400">
-      <p className="text-4xl mb-3">📂</p>
-      <p className="font-medium">No predictions yet</p>
-      <p className="text-sm">Submit health parameters on the Predict page to get started.</p>
-    </div>
-  )
+  if (predictions.length === 0) {
+    return (
+      <div className="text-center py-16">
+        <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <FolderOpen className="w-6 h-6" />
+        </div>
+        <p className="font-semibold text-slate-700">No prediction records yet</p>
+        <p className="text-sm text-slate-500 mt-1 mb-5">
+          Run your first risk assessment to see saved records here.
+        </p>
+        <Link to="/" className="btn-primary text-xs sm:text-sm inline-flex">
+          Start Risk Assessment
+        </Link>
+      </div>
+    )
+  }
 
   const badgeClass = {
     low:      'badge-low',
@@ -55,44 +67,54 @@ export default function HistoryTable() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">{total} predictions total</p>
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          {total} Total Record{total === 1 ? '' : 's'}
+        </p>
+        <p className="text-xs text-slate-400">
+          Page {page} of {pages}
+        </p>
+      </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto -mx-6 px-6">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left">
-              <th className="py-3 pr-3 font-semibold text-slate-700">#</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">Date & Time</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">Age</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">Glucose</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">BMI</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">Risk</th>
-              <th className="py-3 pr-3 font-semibold text-slate-700">Probability</th>
-              <th className="py-3 font-semibold text-slate-700">Action</th>
+            <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500">
+              <th className="py-3 pr-3 font-semibold">ID</th>
+              <th className="py-3 pr-3 font-semibold">Timestamp</th>
+              <th className="py-3 pr-3 font-semibold">Age</th>
+              <th className="py-3 pr-3 font-semibold">Glucose</th>
+              <th className="py-3 pr-3 font-semibold">BMI</th>
+              <th className="py-3 pr-3 font-semibold">Risk Tier</th>
+              <th className="py-3 pr-3 font-semibold">Probability</th>
+              <th className="py-3 font-semibold text-right">Action</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-100">
             {predictions.map(pred => (
-              <tr key={pred.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                <td className="py-3 pr-3 text-slate-400 font-mono">{pred.id}</td>
-                <td className="py-3 pr-3 text-slate-600">
+              <tr key={pred.id} className="hover:bg-slate-50/80 transition-colors">
+                <td className="py-3.5 pr-3 text-slate-400 font-mono text-xs">#{pred.id}</td>
+                <td className="py-3.5 pr-3 text-slate-600 text-xs whitespace-nowrap">
                   {new Date(pred.timestamp).toLocaleString()}
                 </td>
-                <td className="py-3 pr-3">{pred.inputs.age}</td>
-                <td className="py-3 pr-3">{pred.inputs.glucose}</td>
-                <td className="py-3 pr-3">{pred.inputs.bmi}</td>
-                <td className="py-3 pr-3">
+                <td className="py-3.5 pr-3 font-mono text-slate-800">{pred.inputs.age}</td>
+                <td className="py-3.5 pr-3 font-mono text-slate-800">{pred.inputs.glucose}</td>
+                <td className="py-3.5 pr-3 font-mono text-slate-800">{pred.inputs.bmi}</td>
+                <td className="py-3.5 pr-3">
                   <span className={badgeClass[pred.risk_category] || 'badge-low'}>
                     {pred.risk_label}
                   </span>
                 </td>
-                <td className="py-3 pr-3 font-semibold">{pred.probability}%</td>
-                <td className="py-3">
+                <td className="py-3.5 pr-3 font-mono font-semibold text-slate-900">
+                  {pred.probability}%
+                </td>
+                <td className="py-3.5 text-right">
                   <button
                     onClick={() => handleDelete(pred.id)}
-                    className="text-xs text-red-500 hover:text-red-700 hover:underline"
+                    title="Delete record"
+                    className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors"
                   >
+                    <Trash2 className="w-3.5 h-3.5" />
                     Delete
                   </button>
                 </td>
@@ -102,25 +124,26 @@ export default function HistoryTable() {
         </table>
       </div>
 
-      {/* Pagination */}
       {pages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex items-center justify-center gap-2 pt-3 border-t border-slate-100">
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="btn-secondary text-sm disabled:opacity-40"
+            className="btn-secondary text-xs inline-flex items-center gap-1 disabled:opacity-40"
           >
-            ← Prev
+            <ChevronLeft className="w-3.5 h-3.5" />
+            Prev
           </button>
-          <span className="text-sm text-slate-600">
+          <span className="text-xs font-medium text-slate-600 px-2">
             Page {page} of {pages}
           </span>
           <button
             onClick={() => setPage(p => Math.min(pages, p + 1))}
             disabled={page === pages}
-            className="btn-secondary text-sm disabled:opacity-40"
+            className="btn-secondary text-xs inline-flex items-center gap-1 disabled:opacity-40"
           >
-            Next →
+            Next
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
@@ -130,9 +153,8 @@ export default function HistoryTable() {
 
 function Skeleton() {
   return (
-    <div className="animate-pulse space-y-3 mt-4">
-      {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-slate-100 rounded-lg"/>)}
+    <div className="animate-pulse space-y-3 mt-2">
+      {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-slate-100 rounded-xl" />)}
     </div>
   )
 }
-

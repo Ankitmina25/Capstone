@@ -27,9 +27,10 @@ VALID_PAYLOAD = {
 @pytest.fixture(scope="module")
 def client():
     """Create a test Flask client using an in-memory SQLite database."""
-    app = create_app()
-    app.config["TESTING"]              = True
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app = create_app({
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+    })
 
     with app.test_client() as client:
         with app.app_context():

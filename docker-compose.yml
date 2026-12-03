@@ -2,6 +2,23 @@ version: '3.9'
 
 services:
 
+  mysql:
+    image: mysql:8.0
+    container_name: diabetes_mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=diabetes_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build: ./backend
     container_name: diabetes_backend
@@ -9,13 +26,15 @@ services:
       - "5000:5000"
     environment:
       - FLASK_ENV=production
-      - DATABASE_URL=sqlite:///predictions.db
+      - DATABASE_URL=mysql+pymysql://root:rootpassword@mysql:3306/diabetes_db?charset=utf8mb4
       - CORS_ORIGIN=http://localhost:3000
       - MODEL_DIR=/app/saved_models/
     volumes:
       - ./backend/data:/app/data           # Mount dataset directory
       - model_cache:/app/saved_models      # Persist trained models across restarts
-      - db_data:/app/instance              # Persist SQLite database
+    depends_on:
+      mysql:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
@@ -35,5 +54,5 @@ services:
 
 volumes:
   model_cache:
-  db_data:
+  mysql_data:
 

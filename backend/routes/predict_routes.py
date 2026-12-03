@@ -66,12 +66,15 @@ def make_prediction():
         from app import db
         from models.db_models import PredictionHistory
 
+        skin_val = data.get("skinThickness")
+        insulin_val = data.get("insulin")
+
         record = PredictionHistory(
             pregnancies        = float(data.get("pregnancies", 0)),
             glucose            = float(data["glucose"]),
             blood_pressure     = float(data["bloodPressure"]),
-            skin_thickness     = float(data.get("skinThickness", 0)) if data.get("skinThickness") else None,
-            insulin            = float(data.get("insulin", 0)) if data.get("insulin") else None,
+            skin_thickness     = float(skin_val) if skin_val not in (None, "") else None,
+            insulin            = float(insulin_val) if insulin_val not in (None, "") else None,
             bmi                = float(data["bmi"]),
             diabetes_pedigree  = float(data["diabetesPedigreeFunction"]),
             age                = float(data["age"]),

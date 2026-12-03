@@ -137,15 +137,25 @@ def _generate_recommendation(shap_dict: dict, category: str) -> str:
 def _extract_shap_values(explainer, input_scaled: np.ndarray) -> np.ndarray:
     """
     Extract SHAP values for the positive class (diabetes = 1).
-    Handles both list output (binary classifiers) and array output.
+    Handles list output, 2D array output, and 3D array output (n_samples, n_features, n_classes).
     """
     shap_vals = explainer.shap_values(input_scaled)
 
     if isinstance(shap_vals, list):
         # Binary classification returns [class_0_vals, class_1_vals]
         return shap_vals[1][0]
-    else:
-        return shap_vals[0]
+    arr = np.asarray(shap_vals)
+    if arr.ndim == 3:
+        return arr[0, :, 1]
+    return arr[0]
+
+
+def _optional_physiological_float(value) -> float:
+    """Convert optional physiological input to float, mapping missing/0 to NaN for imputation."""
+    if value is None or value == "":
+        return np.nan
+    num = float(value)
+    return np.nan if num == 0 else num
 
 
 def predict(raw_input: dict) -> dict:
@@ -172,8 +182,8 @@ def predict(raw_input: dict) -> dict:
         "Pregnancies":              float(raw_input.get("pregnancies", 0)),
         "Glucose":                  float(raw_input["glucose"]),
         "BloodPressure":            float(raw_input["bloodPressure"]),
-        "SkinThickness":            float(raw_input.get("skinThickness", 0)),
-        "Insulin":                  float(raw_input.get("insulin", 0)),
+        "SkinThickness":            _optional_physiological_float(raw_input.get("skinThickness")),
+        "Insulin":                  _optional_physiological_float(raw_input.get("insulin")),
         "BMI":                      float(raw_input["bmi"]),
         "DiabetesPedigreeFunction": float(raw_input["diabetesPedigreeFunction"]),
         "Age":                      float(raw_input["age"]),

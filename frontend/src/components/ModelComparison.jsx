@@ -1,7 +1,6 @@
 // components/ModelComparison.jsx
-// Table + radar chart comparing evaluation metrics across all 5 ML models.
-
 import { useState, useEffect } from 'react'
+import { Award, AlertTriangle } from 'lucide-react'
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis,
   PolarRadiusAxis, Tooltip, Legend, ResponsiveContainer,
@@ -27,7 +26,7 @@ const MODEL_COLORS = {
 export default function ModelComparison() {
   const [metrics, setMetrics] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => {
     getModelMetrics()
@@ -37,20 +36,20 @@ export default function ModelComparison() {
   }, [])
 
   if (loading) return <Skeleton />
-  if (error)   return <ErrorBox message={error} />
+  if (error) return <ErrorBox message={error} />
   if (!metrics) return null
 
-  const models      = Object.keys(metrics)
-  const metricKeys  = Object.keys(METRIC_LABELS)
+  const models = Object.keys(metrics)
+  const metricKeys = Object.keys(METRIC_LABELS)
 
-  // Find the best model per metric (for highlighting)
   const bestPerMetric = {}
   metricKeys.forEach(m => {
-    bestPerMetric[m] = models.reduce((best, name) =>
-      (metrics[name][m] || 0) > (metrics[best][m] || 0) ? name : best, models[0])
+    bestPerMetric[m] = models.reduce(
+      (best, name) => ((metrics[name][m] || 0) > (metrics[best][m] || 0) ? name : best),
+      models[0]
+    )
   })
 
-  // Build radar chart data
   const radarData = metricKeys.map(key => {
     const entry = { metric: METRIC_LABELS[key] }
     models.forEach(name => {
@@ -61,45 +60,49 @@ export default function ModelComparison() {
 
   return (
     <div className="space-y-8">
-      {/* Metrics Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto -mx-6 px-6">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200">
-              <th className="text-left py-3 pr-4 font-semibold text-slate-700">Model</th>
+            <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+              <th className="text-left py-3 pr-4 font-semibold">Classifier</th>
               {metricKeys.map(k => (
-                <th key={k} className="text-center py-3 px-2 font-semibold text-slate-700">
+                <th key={k} className="text-center py-3 px-2 font-semibold">
                   {METRIC_LABELS[k]}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-100">
             {models.map(name => (
-              <tr key={name} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                <td className="py-3 pr-4">
-                  <div className="flex items-center gap-2">
+              <tr key={name} className="hover:bg-slate-50/80 transition-colors">
+                <td className="py-3.5 pr-4">
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className="w-3 h-3 rounded-full flex-shrink-0"
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: MODEL_COLORS[name] }}
                     />
-                    <span className="font-medium text-slate-800">
-                      {name}
-                      {name === 'XGBoost' && (
-                        <span className="ml-2 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
-                          Primary
-                        </span>
-                      )}
-                    </span>
+                    <span className="font-semibold text-slate-900">{name}</span>
+                    {name === 'XGBoost' && (
+                      <span className="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
+                        Primary
+                      </span>
+                    )}
                   </div>
                 </td>
                 {metricKeys.map(k => {
                   const val = metrics[name][k]
                   const isBest = bestPerMetric[k] === name
                   return (
-                    <td key={k} className={`text-center py-3 px-2 font-mono ${isBest ? 'font-bold text-blue-700' : 'text-slate-700'}`}>
-                      {val !== undefined ? (val * 100).toFixed(1) + '%' : '—'}
-                      {isBest && <span className="ml-1 text-xs">★</span>}
+                    <td
+                      key={k}
+                      className={`text-center py-3.5 px-2 font-mono ${
+                        isBest ? 'font-bold text-teal-700' : 'text-slate-600'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        {val !== undefined ? `${(val * 100).toFixed(1)}%` : '—'}
+                        {isBest && <Award className="w-3.5 h-3.5 text-amber-500" />}
+                      </span>
                     </td>
                   )
                 })}
@@ -107,17 +110,20 @@ export default function ModelComparison() {
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-slate-400 mt-2">★ Best value per metric | Evaluated with Stratified 10-Fold Cross-Validation</p>
+        <p className="text-xs text-slate-400 mt-3">
+          Highlighted values indicate best-in-class score across Stratified 10-Fold Cross-Validation.
+        </p>
       </div>
 
-      {/* Radar Chart */}
-      <div>
-        <h4 className="font-semibold text-slate-700 mb-4">Metric Radar Comparison</h4>
+      <div className="pt-2 border-t border-slate-100">
+        <h4 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4">
+          Multi-Metric Radar Profile
+        </h4>
         <ResponsiveContainer width="100%" height={340}>
           <RadarChart data={radarData}>
-            <PolarGrid />
-            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12 }} />
-            <PolarRadiusAxis angle={90} domain={[60, 100]} tick={{ fontSize: 10 }} />
+            <PolarGrid stroke="#e2e8f0" />
+            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12, fill: '#334155' }} />
+            <PolarRadiusAxis angle={90} domain={[50, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
             {models.map(name => (
               <Radar
                 key={name}
@@ -142,7 +148,7 @@ function Skeleton() {
   return (
     <div className="animate-pulse space-y-3">
       {[...Array(5)].map((_, i) => (
-        <div key={i} className="h-10 bg-slate-100 rounded-lg" />
+        <div key={i} className="h-10 bg-slate-100 rounded-xl" />
       ))}
     </div>
   )
@@ -150,13 +156,14 @@ function Skeleton() {
 
 function ErrorBox({ message }) {
   return (
-    <div className="p-4 bg-orange-50 border border-orange-200 rounded-xl text-sm text-orange-700">
-      <strong>Models not ready:</strong> {message}
-      <br />
-      <code className="mt-1 block text-xs bg-orange-100 p-2 rounded">
-        cd backend && python ml/train.py
-      </code>
+    <div className="flex items-start gap-2.5 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+      <div>
+        <strong>Models not ready:</strong> {message}
+        <code className="mt-1.5 block text-xs bg-amber-100/80 px-2.5 py-1.5 rounded-lg font-mono">
+          cd backend &amp;&amp; python ml/train.py
+        </code>
+      </div>
     </div>
   )
 }
-
