@@ -267,7 +267,7 @@ npm run dev
 
 ---
 
-### Train Models
+### Train Models (Existing Pima Pipeline)
 
 ```bash
 cd backend
@@ -282,6 +282,30 @@ This script will:
 5. Train 5 ML models with hyperparameter tuning (GridSearchCV)
 6. Serialize all models + SHAP explainers to `saved_models/`
 7. Output a `metrics_report.json` used by the comparison dashboard
+
+---
+
+### Custom Dataset Training Guide (Step-by-Step for Beginners)
+
+1. **Where to keep your dataset CSV:**
+   Place your CSV file inside `backend/data/` (for example: `backend/data/my_diabetes.csv`) or pass any file path directly to `--data`.
+2. **How to identify the target column:**
+   Open the first line (header) of your CSV file (`head -n 1 backend/data/my_diabetes.csv`) and find the column that represents the diabetes outcome (for example `Outcome` or `Diabetes_binary`). You must pass its exact name to `--target`.
+3. **Run the training command:**
+   ```bash
+   cd backend
+   source venv/bin/activate
+   python ml/train_custom.py --data data/my_diabetes.csv --target Outcome
+   ```
+   - To replace an existing saved model, add `--overwrite`.
+   - To save to a custom file path, add `--output saved_models/my_model.joblib`.
+4. **Where the trained model is saved:**
+   - Pipeline: `backend/saved_models/custom_diabetes_pipeline.joblib`
+   - Metadata (feature names, target, class labels, date, metrics): `backend/saved_models/custom_diabetes_pipeline_metadata.json`
+5. **How the Flask app uses it for predictions:**
+   - Start Flask (`python app.py`).
+   - Send a `POST` request to `/api/predict/custom` with a JSON object matching the saved `feature_names` (or check `GET /api/models/custom` to inspect the required features and metrics).
+   - The Flask service loads and caches the `.joblib` pipeline once in memory and returns the prediction, class probabilities, and an educational disclaimer.
 
 ---
 
