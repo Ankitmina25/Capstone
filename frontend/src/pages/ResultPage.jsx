@@ -1,20 +1,133 @@
 // pages/ResultPage.jsx
-import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, History, Info, TrendingUp } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, History, Info, Loader2, Printer, TrendingUp } from 'lucide-react'
 import RiskResult from '../components/RiskResult'
 import ShapChart from '../components/ShapChart'
+import ModelConsensus from '../components/ModelConsensus'
+import WhatIfSimulator from '../components/WhatIfSimulator'
+import { getHistoryRecord, predictDiabetes } from '../services/api'
+
+function deriveTopFactors(shapValues) {
+  if (!shapValues) return []
+  return Object.entries(shapValues)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 3)
+    .map(([k]) => k)
+}
+
+function buildFallbackRecommendation(topFactors, category) {
+  const factors = topFactors.length ? topFactors.join(', ') : 'your overall health profile'
+  if (category === 'high') {
+    return `High diabetes risk detected. Key contributing factors: ${factors}. Please consult a healthcare professional as soon as possible for a formal evaluation and HbA1c test.`
+  }
+  if (category === 'moderate') {
+    return `Moderate diabetes risk detected. Main factors: ${factors}. Consider scheduling a check-up with your doctor, reviewing your diet and physical activity levels.`
+  }
+  return 'Low diabetes risk. Keep maintaining a healthy lifestyle — balanced diet, regular exercise, and routine health check-ups are your best prevention strategy.'
+}
 
 export default function ResultPage() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { id } = useParams()
 
-  const result = location.state?.result
-  const inputs = location.state?.inputs
+  const [result, setResult] = useState(location.state?.result || null)
+  const [inputs, setInputs] = useState(location.state?.inputs || null)
+  const [loadingRecord, setLoadingRecord] = useState(Boolean(id && !location.state?.result))
+  const [recordError, setRecordError] = useState('')
+  const [switchingModel, setSwitchingModel] = useState('')
 
-  if (!result) {
+  useEffect(() => {
+    if (location.state?.result) {
+      setResult(location.state.result)
+      setInputs(location.state.inputs || null)
+      setLoadingRecord(false)
+      return
+    }
+    if (!id) return
+
+    let active = true
+    setLoadingRecord(true)
+    setRecordError('')
+
+    getHistoryRecord(id)
+      .then(async record => {
+        if (!active) return
+        const recInputs = record.inputs
+        const topFactors = deriveTopFactors(record.shap_values)
+        const baseResult = {
+          prediction: record.prediction,
+          probability: record.probability,
+          risk_label: record.risk_label,
+          risk_category: record.risk_category,
+          shap_values: record.shap_values,
+          top_factors: topFactors,
+          recommendation: buildFallbackRecommendation(topFactors, record.risk_category),
+          model_used: 'XGBoost',
+          record_id: record.id,
+          timestamp: record.timestamp,
+        }
+        setInputs(recInputs)
+        setResult(baseResult)
+
+        // Enrich historical report with live 5-model consensus without saving a duplicate row
+        try {
+          const live = await predictDiabetes(recInputs, { model: 'XGBoost', save: false })
+          if (active) {
+            setResult(prev => ({
+              ...prev,
+              model_consensus: live.model_consensus,
+              consensus_summary: live.consensus_summary,
+            }))
+          }
+        } catch {
+          // Historical report still renders cleanly even if live enrichment fails
+        }
+      })
+      .catch(err => {
+        if (active) setRecordError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoadingRecord(false)
+      })
+
+    return () => { active = false }
+  }, [id, location.state])
+
+  async function handleSelectModel(modelName) {
+    if (!inputs) return
+    setSwitchingModel(modelName)
+    try {
+      const updated = await predictDiabetes(inputs, { model: modelName, save: false })
+      setResult(prev => ({
+        ...updated,
+        record_id: prev?.record_id,
+        timestamp: prev?.timestamp,
+      }))
+    } catch (err) {
+      alert(`Failed to switch model to ${modelName}: ${err.message}`)
+    } finally {
+      setSwitchingModel('')
+    }
+  }
+
+  if (loadingRecord) {
+    return (
+      <div className="card max-w-md mx-auto text-center py-14 space-y-3">
+        <Loader2 className="w-7 h-7 animate-spin text-teal-600 mx-auto" />
+        <p className="text-sm text-slate-600 font-medium">Loading assessment report #{id}...</p>
+      </div>
+    )
+  }
+
+  if (recordError || !result) {
     return (
       <div className="card max-w-md mx-auto text-center py-14">
-        <p className="text-slate-600 font-medium mb-4">No prediction data available.</p>
+        <p className="text-slate-600 font-medium mb-4">
+          {recordError || 'No prediction data available.'}
+        </p>
         <button onClick={() => navigate('/')} className="btn-primary text-sm inline-flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
           Go to Risk Assessment
@@ -23,12 +136,12 @@ export default function ResultPage() {
     )
   }
 
-  const { shap_values, top_factors } = result
+  const { shap_values, top_factors, model_consensus, consensus_summary, model_used } = result
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <button
           onClick={() => navigate('/')}
           className="btn-secondary text-xs sm:text-sm inline-flex items-center gap-2"
@@ -36,17 +149,46 @@ export default function ResultPage() {
           <ArrowLeft className="w-4 h-4" />
           New Assessment
         </button>
-        <button
-          onClick={() => navigate('/history')}
-          className="btn-secondary text-xs sm:text-sm inline-flex items-center gap-2"
-        >
-          <History className="w-4 h-4" />
-          View History
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn-secondary text-xs sm:text-sm inline-flex items-center gap-2"
+          >
+            <Printer className="w-4 h-4" />
+            Print / PDF Report
+          </button>
+          <button
+            onClick={() => navigate('/history')}
+            className="btn-secondary text-xs sm:text-sm inline-flex items-center gap-2"
+          >
+            <History className="w-4 h-4" />
+            View History
+          </button>
+        </div>
       </div>
+
+      {/* Report Meta Banner for Saved Records */}
+      {result.record_id && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+          <span>Assessment Record <strong className="font-mono text-slate-700">#{result.record_id}</strong></span>
+          {result.timestamp && (
+            <span>Recorded: {new Date(result.timestamp).toLocaleString()}</span>
+          )}
+        </div>
+      )}
 
       {/* Main Risk Card */}
       <RiskResult result={result} />
+
+      {/* Multi-Model Consensus */}
+      <ModelConsensus
+        consensus={model_consensus}
+        summary={consensus_summary}
+        activeModel={model_used}
+        onSelectModel={inputs ? handleSelectModel : null}
+        switchingModel={switchingModel}
+      />
 
       {/* Top Contributing Factors */}
       {top_factors?.length > 0 && (
@@ -54,7 +196,7 @@ export default function ResultPage() {
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="w-4 h-4 text-rose-600" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
-              Primary Risk Drivers
+              Primary Risk Drivers ({model_used})
             </h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -78,6 +220,15 @@ export default function ResultPage() {
         <ShapChart shapValues={shap_values} />
       </div>
 
+      {/* Interactive What-If Simulator */}
+      {inputs && (
+        <WhatIfSimulator
+          baseInputs={inputs}
+          baseResult={result}
+          activeModel={model_used}
+        />
+      )}
+
       {/* Input Summary */}
       {inputs && (
         <div className="card">
@@ -90,7 +241,9 @@ export default function ResultPage() {
                 <p className="text-[11px] font-medium text-slate-500 capitalize">
                   {key.replace(/([A-Z])/g, ' $1')}
                 </p>
-                <p className="font-mono font-semibold text-slate-900 mt-0.5">{val}</p>
+                <p className="font-mono font-semibold text-slate-900 mt-0.5">
+                  {val ?? '—'}
+                </p>
               </div>
             ))}
           </div>

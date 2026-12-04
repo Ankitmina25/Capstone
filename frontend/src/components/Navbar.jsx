@@ -1,9 +1,10 @@
 // components/Navbar.jsx
 import { Link, useLocation } from 'react-router-dom'
-import { Activity, BarChart3, History, Stethoscope } from 'lucide-react'
+import { Activity, BarChart3, FileSpreadsheet, History, Stethoscope } from 'lucide-react'
 
 const links = [
   { to: '/',        label: 'Risk Assessment', icon: Activity },
+  { to: '/batch',   label: 'Batch CSV',       icon: FileSpreadsheet },
   { to: '/history', label: 'History',         icon: History },
   { to: '/models',  label: 'Model Metrics',   icon: BarChart3 },
 ]

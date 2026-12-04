@@ -6,9 +6,9 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      // Forward /api calls to Flask backend during development
+      // Forward /api calls to Flask backend during development (port 5001 avoids macOS AirPlay on 5000)
       '/api': {
-        target: 'http://localhost:5000',
+        target: process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5001',
         changeOrigin: true,
       }
     }

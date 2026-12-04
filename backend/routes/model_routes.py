@@ -1,6 +1,7 @@
 """
 routes/model_routes.py
-GET /api/models — return evaluation metrics for all trained models.
+GET /api/models                    — return evaluation metrics for all trained models.
+GET /api/models/feature-importance — return global feature importances from tree models.
 """
 
 import json
@@ -10,10 +11,11 @@ import sys
 from flask import Blueprint, jsonify
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ml.predict import get_global_feature_importance, resolve_model_dir
 
 model_bp = Blueprint("models", __name__)
 
-MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(os.path.dirname(__file__), "..", "saved_models"))
+MODEL_DIR = resolve_model_dir()
 
 
 @model_bp.route("/models", methods=["GET"])
@@ -23,15 +25,6 @@ def get_model_metrics():
 
     Returns the evaluation metrics for all 5 trained ML models.
     Data comes from metrics_report.json generated during training.
-
-    Response (200):
-        {
-            "LogisticRegression": { "accuracy": 0.76, "roc_auc": 0.83, ... },
-            "RandomForest":       { "accuracy": 0.80, "roc_auc": 0.88, ... },
-            "XGBoost":            { "accuracy": 0.82, "roc_auc": 0.90, ... },
-            "SVM":                { "accuracy": 0.77, "roc_auc": 0.84, ... },
-            "KNN":                { "accuracy": 0.74, "roc_auc": 0.80, ... }
-        }
     """
     metrics_path = os.path.join(MODEL_DIR, "metrics_report.json")
 
@@ -44,4 +37,16 @@ def get_model_metrics():
         metrics = json.load(f)
 
     return jsonify(metrics), 200
+
+
+@model_bp.route("/models/feature-importance", methods=["GET"])
+def feature_importance():
+    """Return normalized global feature importances (%) for XGBoost and RandomForest."""
+    try:
+        data = get_global_feature_importance()
+        return jsonify(data), 200
+    except RuntimeError as e:
+        return jsonify({"error": str(e)}), 404
+    except Exception as e:
+        return jsonify({"error": "Failed to compute feature importance.", "detail": str(e)}), 500
 

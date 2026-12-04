@@ -3,6 +3,7 @@ app.py
 Flask application factory — entry point for the backend API.
 """
 
+import os
 from flask import Flask, jsonify
 from flask_cors import CORS
 from sqlalchemy.engine.url import make_url
@@ -86,5 +87,6 @@ def create_app(config_override: dict = None):
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True, port=5000)
+    port = int(os.getenv("PORT", 5001))
+    app.run(debug=True, host="127.0.0.1", port=port)
 

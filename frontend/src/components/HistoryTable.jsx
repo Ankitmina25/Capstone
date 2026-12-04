@@ -1,10 +1,11 @@
 // components/HistoryTable.jsx
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { FolderOpen, Trash2, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { FolderOpen, Trash2, ChevronLeft, ChevronRight, AlertCircle, Eye } from 'lucide-react'
 import { getPredictionHistory, deleteHistoryRecord } from '../services/api'
 
-export default function HistoryTable() {
+export default function HistoryTable({ onDataChange }) {
+  const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -25,6 +26,7 @@ export default function HistoryTable() {
     try {
       await deleteHistoryRecord(id)
       fetchData(page)
+      if (onDataChange) onDataChange()
     } catch (e) {
       alert('Delete failed: ' + e.message)
     }
@@ -87,7 +89,7 @@ export default function HistoryTable() {
               <th className="py-3 pr-3 font-semibold">BMI</th>
               <th className="py-3 pr-3 font-semibold">Risk Tier</th>
               <th className="py-3 pr-3 font-semibold">Probability</th>
-              <th className="py-3 font-semibold text-right">Action</th>
+              <th className="py-3 font-semibold text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -108,7 +110,15 @@ export default function HistoryTable() {
                 <td className="py-3.5 pr-3 font-mono font-semibold text-slate-900">
                   {pred.probability}%
                 </td>
-                <td className="py-3.5 text-right">
+                <td className="py-3.5 text-right whitespace-nowrap space-x-1">
+                  <button
+                    onClick={() => navigate(`/result/${pred.id}`)}
+                    title="View full SHAP report"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800 px-2.5 py-1 rounded-lg bg-teal-50/70 hover:bg-teal-100 transition-colors"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Report
+                  </button>
                   <button
                     onClick={() => handleDelete(pred.id)}
                     title="Delete record"
@@ -153,8 +163,10 @@ export default function HistoryTable() {
 
 function Skeleton() {
   return (
-    <div className="animate-pulse space-y-3 mt-2">
-      {[...Array(5)].map((_, i) => <div key={i} className="h-12 bg-slate-100 rounded-xl" />)}
+    <div className="animate-pulse space-y-3">
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="h-10 bg-slate-100 rounded-xl" />
+      ))}
     </div>
   )
 }

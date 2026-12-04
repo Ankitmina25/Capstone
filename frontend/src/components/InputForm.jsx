@@ -93,12 +93,21 @@ const FIELD_GROUPS = [
   },
 ]
 
+const MODEL_OPTIONS = [
+  { value: 'XGBoost',            label: 'XGBoost (Recommended — Best Accuracy)' },
+  { value: 'RandomForest',       label: 'Random Forest (Best ROC-AUC)' },
+  { value: 'KNN',                label: 'K-Nearest Neighbors (Highest Recall)' },
+  { value: 'SVM',                label: 'SVM (RBF Kernel)' },
+  { value: 'LogisticRegression', label: 'Logistic Regression (Linear Baseline)' },
+]
+
 const ALL_FIELDS = FIELD_GROUPS.flatMap(g => g.fields)
 const INITIAL_VALUES = Object.fromEntries(ALL_FIELDS.map(f => [f.key, '']))
 
 export default function InputForm() {
   const navigate = useNavigate()
   const [values, setValues] = useState(INITIAL_VALUES)
+  const [selectedModel, setSelectedModel] = useState('XGBoost')
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState('')
@@ -139,7 +148,7 @@ export default function InputForm() {
       const payload = Object.fromEntries(
         Object.entries(values).map(([k, v]) => [k, Number(v)])
       )
-      const result = await predictDiabetes(payload)
+      const result = await predictDiabetes(payload, { model: selectedModel })
       navigate('/result', { state: { result, inputs: payload } })
     } catch (err) {
       setApiError(err.message)
@@ -260,8 +269,29 @@ export default function InputForm() {
         </div>
       )}
 
-      {/* Submit */}
-      <div className="pt-2">
+      {/* Classifier Selection + Submit */}
+      <div className="pt-2 space-y-4 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <label htmlFor="modelSelect" className="label mb-0.5">
+              Primary Explainer Model
+            </label>
+            <p className="text-[11px] text-slate-400">
+              All 5 models run for consensus; selected model computes SHAP attribution.
+            </p>
+          </div>
+          <select
+            id="modelSelect"
+            value={selectedModel}
+            onChange={e => setSelectedModel(e.target.value)}
+            className="input-field sm:w-72 text-xs font-medium"
+          >
+            {MODEL_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+
         <button
           type="submit"
           disabled={loading}
@@ -270,7 +300,7 @@ export default function InputForm() {
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Running XGBoost + SHAP Analysis...
+              Running {selectedModel} + SHAP Analysis...
             </>
           ) : (
             <>

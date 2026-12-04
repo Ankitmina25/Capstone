@@ -8,11 +8,12 @@ import {
 import { getModelMetrics } from '../services/api'
 
 const METRIC_LABELS = {
-  accuracy:  'Accuracy',
-  precision: 'Precision',
-  recall:    'Recall',
-  f1_score:  'F1-Score',
-  roc_auc:   'ROC-AUC',
+  accuracy:   'Accuracy',
+  precision:  'Precision',
+  recall:     'Recall',
+  f1_score:   'F1-Score',
+  roc_auc:    'Test ROC-AUC',
+  cv_roc_auc: '10-Fold CV AUC',
 }
 
 const MODEL_COLORS = {
@@ -70,6 +71,7 @@ export default function ModelComparison() {
                   {METRIC_LABELS[k]}
                 </th>
               ))}
+              <th className="text-left py-3 pl-3 font-semibold">Tuned Hyperparameters</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -106,6 +108,13 @@ export default function ModelComparison() {
                     </td>
                   )
                 })}
+                <td className="py-3.5 pl-3 text-[11px] font-mono text-slate-500">
+                  {metrics[name].best_params
+                    ? Object.entries(metrics[name].best_params)
+                        .map(([pk, pv]) => `${pk}=${pv}`)
+                        .join(', ')
+                    : '—'}
+                </td>
               </tr>
             ))}
           </tbody>
