@@ -240,6 +240,19 @@ docker-compose up --build
 
 ---
 
+### Jenkins Pipeline
+
+The root `Jenkinsfile` validates the Compose configuration, builds the images, starts
+the services, and checks that the backend health endpoint and frontend respond.
+
+Configure a Jenkins Pipeline or Multibranch Pipeline to use this repository's
+`Jenkinsfile`. The Jenkins agent must run on Linux and have Docker Compose v2
+(`docker compose`) installed, access to a running Docker daemon, and permission to
+use it. After a successful build, the Compose services remain running on the agent;
+the frontend and backend are exposed on ports 3000 and 5000.
+
+---
+
 ### Option 2: Manual Setup
 
 #### Backend
