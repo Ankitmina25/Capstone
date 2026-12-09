@@ -20,36 +20,36 @@ services:
       retries: 5
 
  
-backend:
-  build: ./backend
-  container_name: diabetes_backend
+  backend:
+    build: ./backend
+    container_name: diabetes_backend
 
-  ports:
-    - "5000:5000"
+    ports:
+      - "5000:5000"
 
-  env_file:
+    env_file:
     - ./backend/.env
 
-  volumes:
+    volumes:
     - ./backend/data:/app/data
     - model_cache:/app/saved_models
 
-  depends_on:
-    mysql:
-      condition: service_healthy
+    depends_on:
+     mysql:
+       condition: service_healthy
 
-  restart: unless-stopped
+    restart: unless-stopped
 
-  healthcheck:
-    test:
+    healthcheck:
+      test:
       - CMD
       - python
       - -c
       - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=5)"
-    interval: 30s
-    timeout: 10s
-    retries: 3
-    start_period: 20s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
 
   frontend:
