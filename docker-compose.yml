@@ -6,7 +6,7 @@ services:
     image: mysql:8.0
     container_name: diabetes_mysql
     environment:
-      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_ROOT_PASSWORD=Chintu@2512
       - MYSQL_DATABASE=diabetes_db
     ports:
       - "3306:3306"
@@ -14,38 +14,43 @@ services:
       - mysql_data:/var/lib/mysql
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pChintu@2512"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  backend:
-    build: ./backend
-    container_name: diabetes_backend
-    ports:
-      - "5000:5000"
-    environment:
-      - FLASK_ENV=production
-      - DATABASE_URL=mysql+pymysql://root:rootpassword@mysql:3306/diabetes_db?charset=utf8mb4
-      - CORS_ORIGIN=http://localhost:3000
-      - MODEL_DIR=/app/saved_models/
-    volumes:
-      - ./backend/data:/app/data           # Mount dataset directory
-      - model_cache:/app/saved_models      # Persist trained models across restarts
-    depends_on:
-      mysql:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: 
-       - CMD
-       - python
-       - -c
-       - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=5)"
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
+ 
+backend:
+  build: ./backend
+  container_name: diabetes_backend
+
+  ports:
+    - "5000:5000"
+
+  env_file:
+    - ./backend/.env
+
+  volumes:
+    - ./backend/data:/app/data
+    - model_cache:/app/saved_models
+
+  depends_on:
+    mysql:
+      condition: service_healthy
+
+  restart: unless-stopped
+
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=5)"
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 20s
+
 
   frontend:
     build: ./frontend
