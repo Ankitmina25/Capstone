@@ -5,6 +5,7 @@ Caches the loaded pipeline and metadata in memory so they are not reloaded per r
 """
 
 import json
+import math
 import os
 import joblib
 import pandas as pd
@@ -86,10 +87,15 @@ def validate_and_order_features(input_data: dict, metadata: dict) -> pd.DataFram
     for feat in feature_names:
         val = input_data[feat]
         if feat in numeric_features:
+            if isinstance(val, bool):
+                raise ValueError(f"Feature '{feat}' must be a valid number.")
             try:
-                ordered_row[feat] = float(val)
+                num = float(val)
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Feature '{feat}' must be a valid number.") from exc
+            if not math.isfinite(num):
+                raise ValueError(f"Feature '{feat}' must be a finite number.")
+            ordered_row[feat] = num
         else:
             ordered_row[feat] = str(val)
 

@@ -8,7 +8,7 @@ import json
 import os
 import sys
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, current_app, jsonify
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ml.predict import get_global_feature_importance, resolve_model_dir
@@ -48,5 +48,6 @@ def feature_importance():
     except RuntimeError as e:
         return jsonify({"error": str(e)}), 404
     except Exception as e:
-        return jsonify({"error": "Failed to compute feature importance.", "detail": str(e)}), 500
+        current_app.logger.exception("Failed to compute feature importance: %s", e)
+        return jsonify({"error": "Failed to compute feature importance."}), 500
 

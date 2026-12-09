@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'selector',
   content: [
     "./index.html",
     "./src/**/*.{js,jsx}",
@@ -13,7 +14,7 @@ export default {
       },
       colors: {
         brand: {
-          50:  '#f0fdfa',
+          50: '#f0fdfa',
           100: '#ccfbf1',
           500: '#14b8a6',
           600: '#0d9488',

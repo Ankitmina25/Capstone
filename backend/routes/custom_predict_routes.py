@@ -5,7 +5,7 @@ Endpoints for predicting with the custom-trained diabetes pipeline.
 
 import os
 import sys
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ml.custom_predict_service import (
@@ -35,7 +35,8 @@ def predict_custom():
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 422
     except Exception as exc:
-        return jsonify({"error": "Custom prediction failed.", "detail": str(exc)}), 500
+        current_app.logger.exception("Custom prediction failed: %s", exc)
+        return jsonify({"error": "Custom prediction failed due to an internal error."}), 500
 
 
 @custom_predict_bp.route("/models/custom", methods=["GET"])

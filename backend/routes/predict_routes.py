@@ -10,9 +10,10 @@ import json
 import sys
 import os
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, g, request, jsonify
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from extensions import limiter
 from ml.predict import (
     AVAILABLE_MODELS,
     PRIMARY_MODEL,
@@ -20,6 +21,7 @@ from ml.predict import (
     predict_batch,
     validate_input,
 )
+from services.auth_service import role_required, token_required
 
 predict_bp = Blueprint("predict", __name__)
 
@@ -27,6 +29,8 @@ MAX_BATCH_ROWS = 500
 
 
 @predict_bp.route("/predict", methods=["POST"])
+@token_required
+@limiter.limit("30 per minute")
 def make_prediction():
     """
     Endpoint: POST /api/predict
@@ -58,13 +62,14 @@ def make_prediction():
         result = predict(data, model_name=model_name, include_consensus=True)
 
         if save_record:
-            from app import db
+            from extensions import db
             from models.db_models import PredictionHistory
 
             skin_val = data.get("skinThickness")
             insulin_val = data.get("insulin")
 
             record = PredictionHistory(
+                user_id            = g.current_user.id,
                 pregnancies        = float(data.get("pregnancies", 0)),
                 glucose            = float(data["glucose"]),
                 blood_pressure     = float(data["bloodPressure"]),
@@ -93,12 +98,16 @@ def make_prediction():
         return jsonify({"error": str(e)}), 503
 
     except Exception as e:
-        from app import db
+        from extensions import db
         db.session.rollback()
-        return jsonify({"error": "Prediction failed.", "detail": str(e)}), 500
+        current_app.logger.exception("Prediction failed: %s", e)
+        return jsonify({"error": "Prediction failed due to an internal error."}), 500
 
 
 @predict_bp.route("/predict/batch", methods=["POST"])
+@token_required
+@role_required("admin")
+@limiter.limit("15 per minute")
 def batch_prediction():
     """
     Endpoint: POST /api/predict/batch
@@ -152,5 +161,6 @@ def batch_prediction():
     except RuntimeError as e:
         return jsonify({"error": str(e)}), 503
     except Exception as e:
-        return jsonify({"error": "Batch prediction failed.", "detail": str(e)}), 500
+        current_app.logger.exception("Batch prediction failed: %s", e)
+        return jsonify({"error": "Batch prediction failed due to an internal error."}), 500
 

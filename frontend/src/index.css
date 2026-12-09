@@ -1,14 +1,22 @@
+@config "../tailwind.config.js";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans;
+    @apply bg-slate-50 text-slate-900 font-sans transition-colors duration-200;
     background-image:
       radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.06) 0px, transparent 50%),
       radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%);
     background-attachment: fixed;
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.10) 0px, transparent 50%);
   }
 
   h1, h2, h3, h4 {
@@ -19,34 +27,40 @@
 
 @layer components {
   .card {
-    @apply bg-white/95 backdrop-blur-sm rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_-4px_rgba(15,23,42,0.04)] border border-slate-200/80 p-6;
+    @apply bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl
+           shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_24px_-4px_rgba(15,23,42,0.04)]
+           dark:shadow-[0_1px_3px_rgba(0,0,0,0.35),0_10px_30px_-6px_rgba(0,0,0,0.4)]
+           border border-slate-200/80 dark:border-slate-800 p-6 transition-colors duration-200;
   }
 
   .btn-primary {
     @apply bg-slate-900 hover:bg-slate-800 active:bg-slate-950
+           dark:bg-teal-600 dark:hover:bg-teal-500 dark:active:bg-teal-700
            text-white font-semibold py-3 px-6 rounded-xl shadow-sm
            transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
     @apply bg-white hover:bg-slate-50 text-slate-700 font-medium border border-slate-200
+           dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700
            py-2 px-3.5 rounded-xl shadow-sm transition-all duration-150;
   }
 
   .input-field {
     @apply w-full bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5
            text-sm text-slate-900 placeholder-slate-400
-           focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600
+           dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder-slate-500
+           focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 dark:focus:border-teal-400
            transition duration-150;
   }
 
   .label {
-    @apply block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5;
+    @apply block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5;
   }
 
-  .badge-low      { @apply inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold; }
-  .badge-moderate { @apply inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-semibold; }
-  .badge-high     { @apply inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full text-xs font-semibold; }
+  .badge-low      { @apply inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 px-3 py-1 rounded-full text-xs font-semibold; }
+  .badge-moderate { @apply inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 px-3 py-1 rounded-full text-xs font-semibold; }
+  .badge-high     { @apply inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 px-3 py-1 rounded-full text-xs font-semibold; }
 }
 
 @media print {
@@ -57,10 +71,12 @@
   }
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
   .card {
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
+    background: #ffffff !important;
     break-inside: avoid;
   }
 }

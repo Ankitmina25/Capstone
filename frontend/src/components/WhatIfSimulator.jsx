@@ -70,14 +70,14 @@ export default function WhatIfSimulator({ baseInputs, baseResult, activeModel })
     <div className="card space-y-5 no-print">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-100 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
             <SlidersHorizontal className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
               What-If Risk Simulator
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Adjust modifiable parameters to preview counterfactual risk reduction (not saved to history).
             </p>
           </div>
@@ -95,13 +95,13 @@ export default function WhatIfSimulator({ baseInputs, baseResult, activeModel })
       </div>
 
       {/* Live Comparison Banner */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 rounded-xl p-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Baseline Risk
           </p>
           <div className="flex items-center gap-2 mt-1">
-            <span className="font-mono text-xl font-bold text-slate-800">{baseProb}%</span>
+            <span className="font-mono text-xl font-bold text-slate-800 dark:text-slate-100">{baseProb}%</span>
             <span className={badgeClass[baseResult.risk_category] || 'badge-low'}>
               {baseResult.risk_label}
             </span>
@@ -109,12 +109,12 @@ export default function WhatIfSimulator({ baseInputs, baseResult, activeModel })
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Simulated Risk
           </p>
           <div className="flex items-center gap-2 mt-1">
-            <span className="font-mono text-xl font-bold text-slate-900">
-              {loading ? <Loader2 className="w-5 h-5 animate-spin inline text-indigo-600" /> : `${simProb}%`}
+            <span className="font-mono text-xl font-bold text-slate-900 dark:text-white">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin inline text-indigo-600 dark:text-indigo-400" /> : `${simProb}%`}
             </span>
             {simResult && (
               <span className={badgeClass[simResult.risk_category] || 'badge-low'}>
@@ -162,13 +162,13 @@ export default function WhatIfSimulator({ baseInputs, baseResult, activeModel })
           return (
             <div key={key} className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor={`sim-${key}`} className="font-semibold text-slate-700">
+                <label htmlFor={`sim-${key}`} className="font-semibold text-slate-700 dark:text-slate-200">
                   {label}
                 </label>
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-slate-900 dark:text-white">
                   {val} <span className="text-slate-400 font-normal">{unit}</span>
                   {changed && (
-                    <span className="ml-1.5 text-[11px] text-indigo-600">
+                    <span className="ml-1.5 text-[11px] text-indigo-600 dark:text-indigo-400">
                       (was {orig})
                     </span>
                   )}

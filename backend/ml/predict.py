@@ -9,6 +9,7 @@ Flask routes call predict() and get back a fully structured response.
 import os
 import sys
 import json
+import math
 import joblib
 import numpy as np
 import pandas as pd
@@ -102,33 +103,56 @@ def _load_artifacts(model_name: str = PRIMARY_MODEL) -> tuple:
     return _load_model(model_name), _load_explainer(model_name), _load_preprocessor()
 
 
-def validate_input(data: dict) -> list[str]:
+def validate_input(data: dict, allow_blank_optional: bool = False) -> list[str]:
     """
-    Validate that input fields are present, numeric, and within clinical bounds.
+    Validate that input fields are present, finite numeric values, and within clinical bounds.
+    Explicitly blocks empty/null values, booleans, non-numbers, NaN, Infinity, and out-of-range inputs.
 
     Args:
-        data: Raw JSON dict from the API request.
+        data: Raw JSON/CSV dict from the API request.
+        allow_blank_optional: Allow blank optional fields (SkinThickness/Insulin) in CSV batch rows.
 
     Returns:
         List of error strings. Empty list = valid input.
     """
+    if not isinstance(data, dict) or not data:
+        return ["Input payload must be a non-empty JSON object."]
+
     errors = []
     for field, rules in VALIDATION_RULES.items():
+        is_missing = field not in data
         value = data.get(field)
+        is_blank = value is None or (isinstance(value, str) and value.strip() == "")
 
-        if rules["required"] and value is None:
-            errors.append(f"'{field}' is required.")
+        if rules["required"]:
+            if is_missing or is_blank:
+                errors.append(f"'{field}' is required and cannot be empty or null.")
+                continue
+        else:
+            if is_missing or (allow_blank_optional and is_blank):
+                continue
+            if is_blank:
+                errors.append(f"'{field}' cannot be empty or null when provided.")
+                continue
+
+        if isinstance(value, bool):
+            errors.append(f"'{field}' must be a numeric value.")
             continue
 
-        if value is not None:
-            try:
-                val = float(value)
-                if val < rules["min"] or val > rules["max"]:
-                    errors.append(
-                        f"'{field}' must be between {rules['min']} and {rules['max']}."
-                    )
-            except (TypeError, ValueError):
-                errors.append(f"'{field}' must be a numeric value.")
+        try:
+            val = float(value)
+        except (TypeError, ValueError):
+            errors.append(f"'{field}' must be a numeric value.")
+            continue
+
+        if not math.isfinite(val):
+            errors.append(f"'{field}' must be a finite number (NaN and Infinity are not allowed).")
+            continue
+
+        if val < rules["min"] or val > rules["max"]:
+            errors.append(
+                f"'{field}' must be between {rules['min']} and {rules['max']}."
+            )
 
     return errors
 
@@ -354,7 +378,7 @@ def predict_batch(rows: list[dict], model_name: str = PRIMARY_MODEL) -> dict:
     errors = []
     for idx, raw_row in enumerate(rows, start=1):
         normalized = normalize_input_keys(raw_row)
-        row_errors = validate_input(normalized)
+        row_errors = validate_input(normalized, allow_blank_optional=True)
         if row_errors:
             errors.append({"row": idx, "errors": row_errors})
             continue

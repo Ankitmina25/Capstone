@@ -97,10 +97,10 @@ export default function BatchPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
             Batch Patient Screening
           </h1>
-          <p className="text-slate-600 text-sm mt-1">
+          <p className="text-slate-600 dark:text-slate-400 text-sm mt-1">
             Upload a CSV of patient records (up to 500 rows) to run bulk ML inference + top SHAP risk drivers.
           </p>
         </div>
@@ -124,14 +124,14 @@ export default function BatchPage() {
             </label>
             <label
               htmlFor="csvFile"
-              className="flex items-center gap-3 w-full bg-slate-50 hover:bg-white border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl px-4 py-4 cursor-pointer transition-colors"
+              className="flex items-center gap-3 w-full bg-slate-50 hover:bg-white dark:bg-slate-800/80 dark:hover:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 rounded-xl px-4 py-4 cursor-pointer transition-colors"
             >
-              <UploadCloud className="w-6 h-6 text-teal-600 shrink-0" />
+              <UploadCloud className="w-6 h-6 text-teal-600 dark:text-teal-400 shrink-0" />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-800 truncate">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
                   {file ? file.name : 'Choose a CSV file (Pima or camelCase columns)'}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Required: Pregnancies, Glucose, BloodPressure, BMI, DiabetesPedigreeFunction, Age
                 </p>
               </div>
@@ -235,7 +235,7 @@ export default function BatchPage() {
             <div className="overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <th className="py-3 pr-3 font-semibold">Row</th>
                     <th className="py-3 pr-3 font-semibold">Age</th>
                     <th className="py-3 pr-3 font-semibold">Glucose</th>
@@ -245,22 +245,22 @@ export default function BatchPage() {
                     <th className="py-3 font-semibold">Top SHAP Drivers</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                   {batchResult.results.map(r => (
-                    <tr key={r.row} className="hover:bg-slate-50/80">
+                    <tr key={r.row} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
                       <td className="py-3 pr-3 font-mono text-xs text-slate-400">#{r.row}</td>
-                      <td className="py-3 pr-3 font-mono text-slate-800">{r.inputs.age}</td>
-                      <td className="py-3 pr-3 font-mono text-slate-800">{r.inputs.glucose}</td>
-                      <td className="py-3 pr-3 font-mono text-slate-800">{r.inputs.bmi}</td>
+                      <td className="py-3 pr-3 font-mono text-slate-800 dark:text-slate-200">{r.inputs.age}</td>
+                      <td className="py-3 pr-3 font-mono text-slate-800 dark:text-slate-200">{r.inputs.glucose}</td>
+                      <td className="py-3 pr-3 font-mono text-slate-800 dark:text-slate-200">{r.inputs.bmi}</td>
                       <td className="py-3 pr-3">
                         <span className={badgeClass[r.risk_category] || 'badge-low'}>
                           {r.risk_label}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 font-mono font-semibold text-slate-900">
+                      <td className="py-3 pr-3 font-mono font-semibold text-slate-900 dark:text-white">
                         {r.probability}%
                       </td>
-                      <td className="py-3 text-xs text-slate-600">
+                      <td className="py-3 text-xs text-slate-600 dark:text-slate-400">
                         {r.top_drivers?.length ? r.top_drivers.join(', ') : '—'}
                       </td>
                     </tr>
@@ -275,10 +275,10 @@ export default function BatchPage() {
   )
 }
 
-function SummaryTile({ label, value, tone = 'text-slate-900' }) {
+function SummaryTile({ label, value, tone = 'text-slate-900 dark:text-white' }) {
   return (
     <div className="card p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`text-xl font-extrabold font-mono mt-1 ${tone}`}>{value}</p>
     </div>
   )

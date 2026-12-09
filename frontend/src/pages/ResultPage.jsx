@@ -116,8 +116,8 @@ export default function ResultPage() {
   if (loadingRecord) {
     return (
       <div className="card max-w-md mx-auto text-center py-14 space-y-3">
-        <Loader2 className="w-7 h-7 animate-spin text-teal-600 mx-auto" />
-        <p className="text-sm text-slate-600 font-medium">Loading assessment report #{id}...</p>
+        <Loader2 className="w-7 h-7 animate-spin text-teal-600 dark:text-teal-400 mx-auto" />
+        <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">Loading assessment report #{id}...</p>
       </div>
     )
   }
@@ -170,8 +170,8 @@ export default function ResultPage() {
 
       {/* Report Meta Banner for Saved Records */}
       {result.record_id && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
-          <span>Assessment Record <strong className="font-mono text-slate-700">#{result.record_id}</strong></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
+          <span>Assessment Record <strong className="font-mono text-slate-700 dark:text-slate-200">#{result.record_id}</strong></span>
           {result.timestamp && (
             <span>Recorded: {new Date(result.timestamp).toLocaleString()}</span>
           )}
@@ -194,8 +194,8 @@ export default function ResultPage() {
       {top_factors?.length > 0 && (
         <div className="card">
           <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="w-4 h-4 text-rose-600" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+            <TrendingUp className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
               Primary Risk Drivers ({model_used})
             </h3>
           </div>
@@ -203,13 +203,13 @@ export default function ResultPage() {
             {top_factors.map(f => (
               <span
                 key={f}
-                className="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                className="bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg"
               >
                 {f}
               </span>
             ))}
           </div>
-          <p className="text-xs text-slate-500 mt-2.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2.5">
             Features with the strongest positive SHAP contribution toward elevated risk.
           </p>
         </div>
@@ -232,16 +232,16 @@ export default function ResultPage() {
       {/* Input Summary */}
       {inputs && (
         <div className="card">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-4">
             Submitted Parameters
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {Object.entries(inputs).map(([key, val]) => (
-              <div key={key} className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                <p className="text-[11px] font-medium text-slate-500 capitalize">
+              <div key={key} className="bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 rounded-xl p-3">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 capitalize">
                   {key.replace(/([A-Z])/g, ' $1')}
                 </p>
-                <p className="font-mono font-semibold text-slate-900 mt-0.5">
+                <p className="font-mono font-semibold text-slate-900 dark:text-white mt-0.5">
                   {val ?? '—'}
                 </p>
               </div>
@@ -251,10 +251,10 @@ export default function ResultPage() {
       )}
 
       {/* Disclaimer */}
-      <div className="flex items-start gap-3 bg-slate-100/90 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 leading-relaxed">
-        <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        <Info className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
         <p>
-          <strong className="text-slate-800">Educational Disclaimer:</strong> This system is designed for
+          <strong className="text-slate-800 dark:text-slate-200">Educational Disclaimer:</strong> This system is designed for
           academic and awareness purposes only and is not a clinical diagnostic tool. Always consult a
           qualified healthcare professional for formal diabetes screening (HbA1c, OGTT).
         </p>

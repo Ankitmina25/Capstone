@@ -6,6 +6,7 @@ import {
   PolarRadiusAxis, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts'
 import { getModelMetrics } from '../services/api'
+import { useTheme } from '../context/ThemeContext'
 
 const METRIC_LABELS = {
   accuracy:   'Accuracy',
@@ -25,6 +26,7 @@ const MODEL_COLORS = {
 }
 
 export default function ModelComparison() {
+  const { isDark } = useTheme()
   const [metrics, setMetrics] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -64,7 +66,7 @@ export default function ModelComparison() {
       <div className="overflow-x-auto -mx-6 px-6">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <th className="text-left py-3 pr-4 font-semibold">Classifier</th>
               {metricKeys.map(k => (
                 <th key={k} className="text-center py-3 px-2 font-semibold">
@@ -74,18 +76,18 @@ export default function ModelComparison() {
               <th className="text-left py-3 pl-3 font-semibold">Tuned Hyperparameters</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
             {models.map(name => (
-              <tr key={name} className="hover:bg-slate-50/80 transition-colors">
+              <tr key={name} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                 <td className="py-3.5 pr-4">
                   <div className="flex items-center gap-2.5">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: MODEL_COLORS[name] }}
                     />
-                    <span className="font-semibold text-slate-900">{name}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{name}</span>
                     {name === 'XGBoost' && (
-                      <span className="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 px-2 py-0.5 rounded-full">
                         Primary
                       </span>
                     )}
@@ -98,7 +100,7 @@ export default function ModelComparison() {
                     <td
                       key={k}
                       className={`text-center py-3.5 px-2 font-mono ${
-                        isBest ? 'font-bold text-teal-700' : 'text-slate-600'
+                        isBest ? 'font-bold text-teal-700 dark:text-teal-400' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <span className="inline-flex items-center gap-1">
@@ -108,7 +110,7 @@ export default function ModelComparison() {
                     </td>
                   )
                 })}
-                <td className="py-3.5 pl-3 text-[11px] font-mono text-slate-500">
+                <td className="py-3.5 pl-3 text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   {metrics[name].best_params
                     ? Object.entries(metrics[name].best_params)
                         .map(([pk, pv]) => `${pk}=${pv}`)
@@ -124,15 +126,15 @@ export default function ModelComparison() {
         </p>
       </div>
 
-      <div className="pt-2 border-t border-slate-100">
-        <h4 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4">
+      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+        <h4 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-4">
           Multi-Metric Radar Profile
         </h4>
         <ResponsiveContainer width="100%" height={340}>
           <RadarChart data={radarData}>
-            <PolarGrid stroke="#e2e8f0" />
-            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12, fill: '#334155' }} />
-            <PolarRadiusAxis angle={90} domain={[50, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
+            <PolarGrid stroke={isDark ? '#334155' : '#e2e8f0'} />
+            <PolarAngleAxis dataKey="metric" tick={{ fontSize: 12, fill: isDark ? '#cbd5e1' : '#334155' }} />
+            <PolarRadiusAxis angle={90} domain={[50, 100]} tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }} />
             {models.map(name => (
               <Radar
                 key={name}
@@ -157,7 +159,7 @@ function Skeleton() {
   return (
     <div className="animate-pulse space-y-3">
       {[...Array(5)].map((_, i) => (
-        <div key={i} className="h-10 bg-slate-100 rounded-xl" />
+        <div key={i} className="h-10 bg-slate-100 dark:bg-slate-800 rounded-xl" />
       ))}
     </div>
   )
