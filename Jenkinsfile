@@ -10,6 +10,10 @@ pipeline {
 
     environment {
         COMPOSE_PROJECT_NAME = 'diabetes-capstone'
+
+        // MySQL credentials from Jenkins Credentials Manager
+        MYSQL_ROOT_PASSWORD = credentials('mysql-root-password')
+        MYSQL_APP_PASSWORD  = credentials('mysql-app-password')
     }
 
     stages {
@@ -21,7 +25,6 @@ pipeline {
             }
         }
 
-        // NEW STAGE: Load Jenkins Credentials
         stage('Load Environment Files') {
             steps {
                 withCredentials([
@@ -37,7 +40,6 @@ pipeline {
                         echo "Loading environment files..."
 
                         install -m 600 "$BACKEND_ENV_FILE" backend/.env
-
                         install -m 600 "$FRONTEND_ENV_FILE" frontend/.env
 
                         echo "Environment files loaded successfully"
@@ -58,26 +60,42 @@ pipeline {
 
                     test -f backend/.env
                     test -f frontend/.env
+
+                    test -n "$MYSQL_ROOT_PASSWORD"
+                    test -n "$MYSQL_APP_PASSWORD"
+
+                    echo "All required tools and credentials are available"
                 '''
             }
         }
 
         stage('Validate Configuration') {
             steps {
-                sh 'docker compose config -q'
+                sh '''
+                    set +x
+                    docker compose config -q
+                    echo "Docker Compose configuration is valid"
+                '''
             }
         }
 
         stage('Build Docker Images') {
             steps {
-                echo 'Building Docker images with updated configuration'
-                sh 'docker compose build'
+                echo 'Building Docker images'
+                sh '''
+                    set +x
+                    docker compose build
+                '''
             }
         }
 
         stage('Deploy Application') {
             steps {
-                sh 'docker compose up -d --remove-orphans'
+                echo 'Deploying application containers'
+                sh '''
+                    set +x
+                    docker compose up -d --remove-orphans
+                '''
             }
         }
 
@@ -85,6 +103,8 @@ pipeline {
             steps {
                 sh '''
                     set -e
+
+                    echo "Checking container health..."
 
                     for i in $(seq 1 36); do
 
@@ -120,6 +140,8 @@ pipeline {
                     test "$FRONTEND" = "running"
 
                     docker compose ps
+
+                    echo "Deployment verification successful"
                 '''
             }
         }
